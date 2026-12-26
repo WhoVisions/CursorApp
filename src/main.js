@@ -577,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
     container.querySelectorAll('.btn-bookmark').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const id = e.target.dataset.id;
-        const opp = detectedOpportunities.find(o => o.id === id);
+        const opp = detectedOpportunities.find(o => o.id === id) || savedBlueprints.find(o => o.id === id);
         if (opp) toggleSaveBlueprint(opp);
       });
     });
@@ -819,7 +819,7 @@ ${opp.blueprint.roadmap.map((s, i) => `${i+1}. ${s}`).join('\n')}
       `"${(o.rawArticle.source.name || '').replace(/"/g, '""')}"`
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const csvContent = "data:text/csv;charset=utf-8," + encodeURIComponent([headers.join(','), ...rows.map(e => e.join(','))].join('\n'));
     downloadFile(csvContent, `opportunity_radar_matrix_${new Date().toISOString().slice(0,10)}.csv`);
     showStatus(`Exported ${filtered.length} opportunities to CSV!`, 'success');
   }
