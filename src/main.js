@@ -119,58 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Curated Fallback & Direct Signal Feeds (Zero API Key Req.)
-  const CURATED_SIGNAL_FALLBACKS = [
-    {
-      title: "Enterprise AI Adoption Surges While 78% of Mid-Market Firms Lack Custom Integration Talent",
-      description: "A new industry benchmark shows mid-sized organizations face severe engineering bottlenecks connecting local LLM agents to proprietary SQL and ERP workflows.",
-      source: { name: "TechCrunch / VentureBeat" },
-      publishedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "tech"
-    },
-    {
-      title: "Federal Energy Regulatory Commission Issues Rapid-Permit Mandate for Microgrid Battery Installations",
-      description: "New federal rules streamline approvals for regional commercial batteries, creating an immediate compliance and site-selection arbitrage window for energy developers.",
-      source: { name: "Reuters / Energy Insights" },
-      publishedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "business"
-    },
-    {
-      title: "Global Supply Squeeze on High-Purity Silicon Carbide Chokes EV Power Electronics Production",
-      description: "Automakers scramble to secure alternative wafer sourcing as Tier-1 supplier lead times stretch to 42 weeks, opening doors for domestic recycling and secondary brokers.",
-      source: { name: "Bloomberg Supply Chain" },
-      publishedAt: new Date(Date.now() - 3600000 * 9).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "global"
-    },
-    {
-      title: "New European AI Act Compliance Deadlines Trigger Surge in Automated Red-Teaming Tool Requests",
-      description: "Enterprises deploying customer-facing generative models must certify safety audits by Q4, creating high-ticket demand for continuous penetration testing dashboards.",
-      source: { name: "FT Tech Sector" },
-      publishedAt: new Date(Date.now() - 3600000 * 14).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "tech"
-    },
-    {
-      title: "Municipal Water Authorities Mandate Acoustic Leak Sensors Following Infrastructure Grant Unlocks",
-      description: "Over $4.2B in federal smart water funding is released to cities, driving urgent vendor searches for IoT edge sensors and preventative maintenance contracts.",
-      source: { name: "City & State Infrastructure" },
-      publishedAt: new Date(Date.now() - 3600000 * 22).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "local"
-    },
-    {
-      title: "Creator Economy Shift: Mid-Tier YouTubers Migrate En Masse to Dedicated White-Label Community Platforms",
-      description: "Fatigue with generic subscription platforms accelerates demand for self-hosted community hubs with native video streaming and automated merchandise fulfillment.",
-      source: { name: "Creator Economy Daily" },
-      publishedAt: new Date(Date.now() - 3600000 * 28).toISOString(),
-      url: "https://news.ycombinator.com",
-      scope: "tech"
-    }
-  ];
-
   // Initialize
   initApp();
 
@@ -350,11 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showStatus(`Ingested ${rawArticles.length} live signals • Discovered ${detectedOpportunities.length} actionable opportunities!`, 'success');
     } catch (err) {
       console.error('Scan error:', err);
-      showStatus(`Scan completed with local fallback: ${err.message}`, 'error');
-      rawArticles = CURATED_SIGNAL_FALLBACKS;
-      detectedOpportunities = analyzeAndSynthesize(rawArticles);
-      renderAllViews();
-      updateCounters();
+      showStatus(`Scan failed: ${err.message}`, 'error');
     } finally {
       setScanningState(false);
     }
@@ -408,13 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Always merge curated baseline feeds for rich baseline analysis
-    CURATED_SIGNAL_FALLBACKS.forEach(f => {
-      if (!articles.some(a => a.title.toLowerCase() === f.title.toLowerCase())) {
-        articles.push(f);
-      }
-    });
-
+    if (!articles.length) throw new Error('No news source answered.');
     return articles;
   }
 
@@ -662,7 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>Scope: <strong style="text-transform:uppercase">${art.scope || 'business'}</strong></span>
           </div>
         </div>
-        <a href="${art.url}" target="_blank" class="btn btn-sm btn-ghost">Source ↗</a>
+        <a href="${safeUrl(art.url)}" target="_blank" class="btn btn-sm btn-ghost">Source ↗</a>
       </div>
     `).join('');
   }
@@ -801,7 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="blueprint-box" style="font-size:0.8rem;">
           <strong>Origin Headline:</strong> ${escapeHtml(opp.rawArticle.title)}<br/>
           <strong>Source:</strong> ${escapeHtml(opp.rawArticle.source.name || 'Feed')} • 
-          <a href="${opp.rawArticle.url}" target="_blank" style="color:var(--cyan-400);">View Original News Story ↗</a>
+          <a href="${safeUrl(opp.rawArticle.url)}" target="_blank" style="color:var(--cyan-400);">View Original News Story ↗</a>
         </div>
       </div>
     `;
@@ -922,6 +860,11 @@ ${opp.blueprint.roadmap.map((s, i) => `${i+1}. ${s}`).join('\n')}
         statusAlert.style.display = 'none';
       }, 5000);
     }
+  }
+
+  // Feed links are outside data: only web addresses may become a link.
+  function safeUrl(url) {
+    return /^https?:\/\//i.test(String(url || '')) ? escapeHtml(String(url)) : '#';
   }
 
   function escapeHtml(str) {

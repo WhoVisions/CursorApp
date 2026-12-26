@@ -72,3 +72,16 @@ Open your browser to `http://localhost:5000`.
 
 ## 📜 License
 MIT © [WhoVisions](https://github.com/WhoVisions)
+
+<!-- nougen:fleet-role:begin (generated from NouGenRelay fleet/manifest.json; edit the manifest, not this block) -->
+## Fleet role
+
+| | |
+|---|---|
+| Role | Frontend + backend integration for the WhoVisions Cursor 2.0 assistant. Built in React, styled with Tailwind, powered by Netlify Functions and Cloudinary APIs. |
+| Kind | genesis_domain |
+| Status | canonical |
+| Canonical for | cursorapp |
+| Visibility | public |
+
+<!-- nougen:fleet-role:end -->
